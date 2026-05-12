@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multi-step Form</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Ubuntu', sans-serif;
+      background: hsl(231, 100%, 99%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      display: flex;
+      width: 900px;
+      min-height: 560px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 270px;
+      background: url('https://i.imgur.com/placeholder.png') center/cover, hsl(243, 100%, 62%);
+      background: linear-gradient(160deg, hsl(243, 100%, 55%), hsl(213, 96%, 35%));
+      padding: 40px 32px;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sidebar::after {
+      content: '';
+      position: absolute;
+      bottom: -20px;
+      left: -20px;
+      width: 160px;
+      height: 160px;
+      background: hsl(354, 84%, 57%);
+      border-radius: 50%;
+      opacity: 0.6;
+    }
+
+    .sidebar::before {
+      content: '';
+      position: absolute;
+      bottom: 40px;
+      left: 60px;
+      width: 100px;
+      height: 100px;
+      background: hsl(35, 90%, 70%);
+      border-radius: 50%;
+      opacity: 0.7;
+    }
+
+    .step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .step-number {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid white;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+      transition: background 0.3s, border-color 0.3s, color 0.3s;
+    }
+
+    .step-item.active .step-number {
+      background: hsl(206, 94%, 87%);
+      border-color: hsl(206, 94%, 87%);
+      color: hsl(213, 96%, 18%);
+    }
+
+    .step-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .step-label {
+      font-size: 11px;
+      color: hsl(228, 100%, 84%);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .step-name {
+      font-size: 13px;
+      color: white;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .content {
+      flex: 1;
+      padding: 48px 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .step-panel {
+      display: none;
+      flex-direction: column;
+      gap: 28px;
+      flex: 1;
+    }
+
+    .step-panel.active {
+      display: flex;
+    }
+
+    .panel-header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: hsl(213, 96%, 18%);
+      margin-bottom: 8px;
+    }
+
+    .panel-header p {
+      color: hsl(231, 11%, 63%);
+      font-size: 15px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    label {
+      font-size: 13px;
+      color: hsl(213, 96%, 18%);
+      font-weight: 500;
+    }
+
+    .error-msg {
+      font-size: 12px;
+      color: hsl(354, 84%, 57%);
+      font-weight: 700;
+      display: none;
+    }
+
+    .error-msg.show {
+      display: block;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"] {
+      padding: 12px 16px;
+      border: 1.5px solid hsl(229, 24%, 87%);
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: 'Ubuntu', sans-serif;
+      font-weight: 500;
+      color: hsl(213, 96%, 18%);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="tel"]:focus {
+      border-color: hsl(243, 100%, 62%);
+    }
+
+    input.invalid {
+      border-color: hsl(354, 84%, 57%);
+    }
+
+    input::placeholder {
+      color: hsl(231, 11%, 63%);
+      font-weight: 400;
+    }
+
+    .plan-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      background: hsl(231, 100%, 99%);
+      padding: 14px;
+      border-radius: 8px;
+    }
+
+    .toggle-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: hsl(231, 11%, 63%);
+      transition: color 0.2s;
+    }
+
+    .toggle-label.selected {
+      color: hsl(213, 96%, 18%);
+    }
+
+    .toggle-switch {
+      width: 40px;
+      height: 20px;
+      background: hsl(213, 96%, 18%);
+      border-radius: 10px;
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: white;
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.3s;
+    }
+
+    .toggle-switch.yearly::after {
+      transform: translateX(20px);
+    }
+
+    .plans {
+      display: flex;
+      gap: 16px;
+    }
+
+    .plan-card {
+      flex: 1;
+      border: 1.5px solid hsl(229, 24%, 87%);
+      border-radius: 8px;
+      padding: 18px 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .plan-card:hover {
+      border-color: hsl(243, 100%, 62%);
+    }
+
+    .plan-card.selected {
+      border-color: hsl(243, 100%, 62%);
+      background: hsl(231, 100%, 99%);
+    }
+
+    .plan-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .icon-arcade { background: hsl(354, 84%, 90%); }
+    .icon-advanced { background: hsl(206, 94%, 87%); }
+    .icon-pro { background: hsl(243, 100%, 90%); }
+
+    .plan-name {
+      font-weight: 700;
+      color: hsl(213, 96%, 18%);
+      font-size: 14px;
+    }
+
+    .plan-price {
+      font-size: 13px;
+      color: hsl(231, 11%, 63%);
+    }
+
+    .plan-yearly-bonus {
+      font-size: 12px;
+      color: hsl(213, 96%, 18%);
+      font-weight: 500;
+      display: none;
+    }
+
+    .yearly-active .plan-yearly-bonus {
+      display: block;
+    }
+
+    .addons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .addon-card {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      border: 1.5px solid hsl(229, 24%, 87%);
+      border-radius: 8px;
+      padding: 16px 20px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .addon-card:hover {
+      border-color: hsl(243, 100%, 62%);
+    }
+
+    .addon-card.selected {
+      border-color: hsl(243, 100%, 62%);
+      background: hsl(231, 100%, 99%);
+    }
+
+    .addon-checkbox {
+      width: 20px;
+      height: 20px;
+      border: 1.5px solid hsl(229, 24%, 87%);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .addon-card.selected .addon-checkbox {
+      background: hsl(243, 100%, 62%);
+      border-color: hsl(243, 100%, 62%);
+    }
+
+    .addon-checkbox svg {
+      display: none;
+    }
+
+    .addon-card.selected .addon-checkbox svg {
+      display: block;
+    }
+
+    .addon-info {
+      flex: 1;
+    }
+
+    .addon-name {
+      font-weight: 700;
+      color: hsl(213, 96%, 18%);
+      font-size: 14px;
+    }
+
+    .addon-desc {
+      font-size: 12px;
+      color: hsl(231, 11%, 63%);
+      margin-top: 2px;
+    }
+
+    .addon-price {
+      font-size: 13px;
+      color: hsl(243, 100%, 62%);
+      font-weight: 500;
+    }
+
+    .summary-box {
+      background: hsl(231, 100%, 99%);
+      border-radius: 8px;
+      padding: 20px 24px;
+    }
+
+    .summary-plan-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid hsl(229, 24%, 87%);
+      margin-bottom: 16px;
+    }
+
+    .summary-plan-name {
+      font-weight: 700;
+      color: hsl(213, 96%, 18%);
+      font-size: 14px;
+    }
+
+    .summary-plan-change {
+      font-size: 13px;
+      color: hsl(231, 11%, 63%);
+      text-decoration: underline;
+      cursor: pointer;
+      display: block;
+      margin-top: 4px;
+    }
+
+    .summary-plan-change:hover {
+      color: hsl(243, 100%, 62%);
+    }
+
+    .summary-plan-price {
+      font-weight: 700;
+      color: hsl(213, 96%, 18%);
+      font-size: 14px;
+    }
+
+    .summary-addon-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .summary-addon-name {
+      font-size: 13px;
+      color: hsl(231, 11%, 63%);
+    }
+
+    .summary-addon-price {
+      font-size: 13px;
+      color: hsl(213, 96%, 18%);
+    }
+
+    .summary-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 24px 0;
+    }
+
+    .summary-total-label {
+      font-size: 13px;
+      color: hsl(231, 11%, 63%);
+    }
+
+    .summary-total-price {
+      font-size: 20px;
+      font-weight: 700;
+      color: hsl(243, 100%, 62%);
+    }
+
+    .thankyou {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex: 1;
+      gap: 20px;
+    }
+
+    .thankyou.active {
+      display: flex;
+    }
+
+    .thankyou-icon {
+      width: 72px;
+      height: 72px;
+      background: linear-gradient(135deg, hsl(206, 94%, 87%), hsl(228, 100%, 84%));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+
+    .thankyou h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: hsl(213, 96%, 18%);
+    }
+
+    .thankyou p {
+      color: hsl(231, 11%, 63%);
+      font-size: 15px;
+      max-width: 340px;
+      line-height: 1.6;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+    }
+
+    .btn-back {
+      background: none;
+      border: none;
+      color: hsl(231, 11%, 63%);
+      font-size: 15px;
+      font-family: 'Ubuntu', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 8px 0;
+      transition: color 0.2s;
+    }
+
+    .btn-back:hover {
+      color: hsl(213, 96%, 18%);
+    }
+
+    .btn-back.hidden {
+      visibility: hidden;
+    }
+
+    .btn-next {
+      background: hsl(213, 96%, 18%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 14px 24px;
+      font-size: 15px;
+      font-family: 'Ubuntu', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      margin-left: auto;
+      transition: background 0.2s;
+    }
+
+    .btn-next:hover {
+      background: hsl(213, 96%, 30%);
+    }
+
+    .btn-confirm {
+      background: hsl(243, 100%, 62%);
+    }
+
+    .btn-confirm:hover {
+      background: hsl(243, 100%, 50%);
+    }
+
+    @media (max-width: 700px) {
+      body {
+        background: hsl(218, 100%, 97%);
+        align-items: flex-start;
+      }
+
+      .card {
+        flex-direction: column;
+        width: 100%;
+        min-height: 100vh;
+        border-radius: 0;
+        box-shadow: none;
+        background: transparent;
+      }
+
+      .sidebar {
+        width: 100%;
+        padding: 32px 24px;
+        border-radius: 0;
+        min-height: 170px;
+      }
+
+      .step-list {
+        flex-direction: row;
+        gap: 16px;
+      }
+
+      .step-info {
+        display: none;
+      }
+
+      .content {
+        padding: 0 16px 32px;
+        margin-top: -50px;
+        position: relative;
+        z-index: 10;
+      }
+
+      .step-panel {
+        background: white;
+        border-radius: 12px;
+        padding: 28px 24px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        margin-bottom: 0;
+      }
+
+      .plans {
+        flex-direction: column;
+      }
+
+      .plan-card {
+        flex-direction: row;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .plan-card > div:last-child {
+        margin-left: auto;
+      }
+
+      .nav {
+        background: white;
+        padding: 16px 16px;
+        margin: 0 -16px;
+        margin-top: auto;
+      }
+
+      .thankyou {
+        background: white;
+        border-radius: 12px;
+        padding: 40px 24px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <aside class="sidebar">
+    <ul class="step-list">
+      <li class="step-item active" data-step="1">
+        <div class="step-number">1</div>
+        <div class="step-info">
+          <span class="step-label">Step 1</span>
+          <span class="step-name">Your Info</span>
+        </div>
+      </li>
+      <li class="step-item" data-step="2">
+        <div class="step-number">2</div>
+        <div class="step-info">
+          <span class="step-label">Step 2</span>
+          <span class="step-name">Select Plan</span>
+        </div>
+      </li>
+      <li class="step-item" data-step="3">
+        <div class="step-number">3</div>
+        <div class="step-info">
+          <span class="step-label">Step 3</span>
+          <span class="step-name">Add-ons</span>
+        </div>
+      </li>
+      <li class="step-item" data-step="4">
+        <div class="step-number">4</div>
+        <div class="step-info">
+          <span class="step-label">Step 4</span>
+          <span class="step-name">Summary</span>
+        </div>
+      </li>
+    </ul>
+  </aside>
+
+  <main class="content">
+
+    <div class="step-panel active" id="panel-1">
+      <div class="panel-header">
+        <h1>Personal info</h1>
+        <p>Please provide your name, email address, and phone number.</p>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <label for="name">Name</label>
+          <span class="error-msg" id="err-name">This field is required</span>
+        </div>
+        <input type="text" id="name" placeholder="e.g. Stephen King">
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <label for="email">Email Address</label>
+          <span class="error-msg" id="err-email">Please enter a valid email</span>
+        </div>
+        <input type="email" id="email" placeholder="e.g. stephenking@lorem.com">
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <label for="phone">Phone Number</label>
+          <span class="error-msg" id="err-phone">This field is required</span>
+        </div>
+        <input type="tel" id="phone" placeholder="e.g. +1 234 567 890">
+      </div>
+    </div>
+
+    <div class="step-panel" id="panel-2">
+      <div class="panel-header">
+        <h1>Select your plan</h1>
+        <p>You have the option of monthly or yearly billing.</p>
+      </div>
+      <div class="plans" id="plans">
+        <div class="plan-card selected" data-plan="arcade">
+          <div class="plan-icon icon-arcade">🕹️</div>
+          <div>
+            <div class="plan-name">Arcade</div>
+            <div class="plan-price" data-monthly="$9/mo" data-yearly="$90/yr">$9/mo</div>
+            <div class="plan-yearly-bonus">2 months free</div>
+          </div>
+        </div>
+        <div class="plan-card" data-plan="advanced">
+          <div class="plan-icon icon-advanced">🎮</div>
+          <div>
+            <div class="plan-name">Advanced</div>
+            <div class="plan-price" data-monthly="$12/mo" data-yearly="$120/yr">$12/mo</div>
+            <div class="plan-yearly-bonus">2 months free</div>
+          </div>
+        </div>
+        <div class="plan-card" data-plan="pro">
+          <div class="plan-icon icon-pro">🏆</div>
+          <div>
+            <div class="plan-name">Pro</div>
+            <div class="plan-price" data-monthly="$15/mo" data-yearly="$150/yr">$15/mo</div>
+            <div class="plan-yearly-bonus">2 months free</div>
+          </div>
+        </div>
+      </div>
+      <div class="plan-toggle-row">
+        <span class="toggle-label selected" id="lbl-monthly">Monthly</span>
+        <div class="toggle-switch" id="billing-toggle"></div>
+        <span class="toggle-label" id="lbl-yearly">Yearly</span>
+      </div>
+    </div>
+
+    <div class="step-panel" id="panel-3">
+      <div class="panel-header">
+        <h1>Pick add-ons</h1>
+        <p>Add-ons help enhance your gaming experience.</p>
+      </div>
+      <div class="addons">
+        <div class="addon-card" data-addon="online" data-monthly="1" data-yearly="10">
+          <div class="addon-checkbox">
+            <svg width="12" height="9" viewBox="0 0 12 9" fill="none">
+              <path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="addon-info">
+            <div class="addon-name">Online service</div>
+            <div class="addon-desc">Access to multiplayer games</div>
+          </div>
+          <div class="addon-price" data-monthly="+$1/mo" data-yearly="+$10/yr">+$1/mo</div>
+        </div>
+        <div class="addon-card" data-addon="storage" data-monthly="2" data-yearly="20">
+          <div class="addon-checkbox">
+            <svg width="12" height="9" viewBox="0 0 12 9" fill="none">
+              <path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="addon-info">
+            <div class="addon-name">Larger storage</div>
+            <div class="addon-desc">Extra 1TB of cloud save</div>
+          </div>
+          <div class="addon-price" data-monthly="+$2/mo" data-yearly="+$20/yr">+$2/mo</div>
+        </div>
+        <div class="addon-card" data-addon="profile" data-monthly="2" data-yearly="20">
+          <div class="addon-checkbox">
+            <svg width="12" height="9" viewBox="0 0 12 9" fill="none">
+              <path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="addon-info">
+            <div class="addon-name">Customizable Profile</div>
+            <div class="addon-desc">Custom theme on your profile</div>
+          </div>
+          <div class="addon-price" data-monthly="+$2/mo" data-yearly="+$20/yr">+$2/mo</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-panel" id="panel-4">
+      <div class="panel-header">
+        <h1>Finishing up</h1>
+        <p>Double-check everything looks OK before confirming.</p>
+      </div>
+      <div class="summary-box" id="summary-box"></div>
+      <div class="summary-total-row">
+        <span class="summary-total-label" id="total-label">Total (per month)</span>
+        <span class="summary-total-price" id="total-price">+$0/mo</span>
+      </div>
+    </div>
+
+    <div class="thankyou" id="thankyou">
+      <div class="thankyou-icon">✅</div>
+      <h1>Thank you!</h1>
+      <p>Thanks for confirming your subscription! We hope you have fun using our platform. If you ever need support, please feel free to email us at support@loremgaming.com.</p>
+    </div>
+
+    <div class="nav" id="nav">
+      <button class="btn-back hidden" id="btn-back">Go Back</button>
+      <button class="btn-next" id="btn-next">Next Step</button>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  let currentStep = 1;
+  const totalSteps = 4;
+  let isYearly = false;
+  let selectedPlan = 'arcade';
+
+  const planPrices = { arcade: 9, advanced: 12, pro: 15 };
+  const planPricesYearly = { arcade: 90, advanced: 120, pro: 150 };
+
+  function goToStep(step) {
+    document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.step-item').forEach(item => item.classList.remove('active'));
+
+    const panel = document.getElementById('panel-' + step);
+    if (panel) panel.classList.add('active');
+
+    const sideItem = document.querySelector('.step-item[data-step="' + step + '"]');
+    if (sideItem) sideItem.classList.add('active');
+
+    document.getElementById('btn-back').classList.toggle('hidden', step === 1);
+
+    const btnNext = document.getElementById('btn-next');
+    if (step === totalSteps) {
+      btnNext.textContent = 'Confirm';
+      btnNext.className = 'btn-next btn-confirm';
+    } else {
+      btnNext.textContent = 'Next Step';
+      btnNext.className = 'btn-next';
+    }
+
+    if (step === 4) buildSummary();
+
+    currentStep = step;
+  }
+
+  function validateStep1() {
+    let valid = true;
+    const name = document.getElementById('name');
+    const email = document.getElementById('email');
+    const phone = document.getElementById('phone');
+
+    const errName = document.getElementById('err-name');
+    const errEmail = document.getElementById('err-email');
+    const errPhone = document.getElementById('err-phone');
+
+    if (!name.value.trim()) {
+      name.classList.add('invalid');
+      errName.classList.add('show');
+      valid = false;
+    } else {
+      name.classList.remove('invalid');
+      errName.classList.remove('show');
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email.value)) {
+      email.classList.add('invalid');
+      errEmail.classList.add('show');
+      valid = false;
+    } else {
+      email.classList.remove('invalid');
+      errEmail.classList.remove('show');
+    }
+
+    if (!phone.value.trim()) {
+      phone.classList.add('invalid');
+      errPhone.classList.add('show');
+      valid = false;
+    } else {
+      phone.classList.remove('invalid');
+      errPhone.classList.remove('show');
+    }
+
+    return valid;
+  }
+
+  function buildSummary() {
+    const box = document.getElementById('summary-box');
+    const period = isYearly ? 'yr' : 'mo';
+    const price = isYearly ? planPricesYearly[selectedPlan] : planPrices[selectedPlan];
+    const planName = selectedPlan.charAt(0).toUpperCase() + selectedPlan.slice(1);
+    const billing = isYearly ? 'Yearly' : 'Monthly';
+
+    let addonsHtml = '';
+    let addonsTotal = 0;
+
+    document.querySelectorAll('.addon-card.selected').forEach(card => {
+      const name = card.querySelector('.addon-name').textContent;
+      const addonPrice = isYearly ? parseInt(card.dataset.yearly) : parseInt(card.dataset.monthly);
+      addonsTotal += addonPrice;
+      addonsHtml += `
+        <div class="summary-addon-row">
+          <span class="summary-addon-name">${name}</span>
+          <span class="summary-addon-price">+$${addonPrice}/${period}</span>
+        </div>
+      `;
+    });
+
+    box.innerHTML = `
+      <div class="summary-plan-row">
+        <div>
+          <div class="summary-plan-name">${planName} (${billing})</div>
+          <a class="summary-plan-change" id="change-plan">Change</a>
+        </div>
+        <div class="summary-plan-price">$${price}/${period}</div>
+      </div>
+      ${addonsHtml}
+    `;
+
+    document.getElementById('change-plan').addEventListener('click', () => goToStep(2));
+
+    document.getElementById('total-label').textContent = `Total (per ${isYearly ? 'year' : 'month'})`;
+    document.getElementById('total-price').textContent = `+$${price + addonsTotal}/${period}`;
+  }
+
+  document.getElementById('btn-next').addEventListener('click', () => {
+    if (currentStep === 1) {
+      if (!validateStep1()) return;
+    }
+    if (currentStep < totalSteps) {
+      goToStep(currentStep + 1);
+    } else {
+      document.getElementById('panel-4').classList.remove('active');
+      document.getElementById('thankyou').classList.add('active');
+      document.getElementById('nav').style.display = 'none';
+    }
+  });
+
+  document.getElementById('btn-back').addEventListener('click', () => {
+    if (currentStep > 1) goToStep(currentStep - 1);
+  });
+
+  document.getElementById('billing-toggle').addEventListener('click', () => {
+    isYearly = !isYearly;
+    document.getElementById('billing-toggle').classList.toggle('yearly', isYearly);
+    document.getElementById('lbl-monthly').classList.toggle('selected', !isYearly);
+    document.getElementById('lbl-yearly').classList.toggle('selected', isYearly);
+
+    document.querySelectorAll('.plan-price').forEach(el => {
+      el.textContent = isYearly ? el.dataset.yearly : el.dataset.monthly;
+    });
+
+    document.querySelectorAll('.addon-price').forEach(el => {
+      el.textContent = isYearly ? el.dataset.yearly : el.dataset.monthly;
+    });
+
+    document.getElementById('plans').classList.toggle('yearly-active', isYearly);
+  });
+
+  document.querySelectorAll('.plan-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedPlan = card.dataset.plan;
+    });
+  });
+
+  document.querySelectorAll('.addon-card').forEach(card => {
+    card.addEventListener('click', () => {
+      card.classList.toggle('selected');
+    });
+  });
+</script>
+
+</body>
+</html>
